@@ -1,93 +1,100 @@
 # Port Scanner
 
-Escáner de puertos TCP concurrente escrito en Python, sin dependencias externas.
-Pensado para laboratorios, auditorías autorizadas y aprendizaje.
+**English** | [Español](README.es.md)
 
-## Características
+[![Tests](https://github.com/sixbloq/port-scanner/actions/workflows/tests.yml/badge.svg)](https://github.com/sixbloq/port-scanner/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
-- Escaneo de una IP, un hostname o un rango completo CIDR (ej. `192.168.1.0/24`).
-- Puertos por lista (`22,80,443`), rango (`1-1024`), nombre de servicio (`http`) o conjunto `top`.
-- Conexiones concurrentes con un pool de hilos configurable.
-- Detección de servicio por número de puerto y por banner (SSH, HTTP, SMTP, MySQL, Redis...).
-- Salida opcional en JSON para integrarla con otras herramientas.
-- Solo biblioteca estándar: no requiere `pip install`.
+A concurrent TCP port scanner with service detection, written in pure Python.
+Built for labs, authorized audits and learning.
 
-## Instalación
+## Features
 
-Requiere Python 3.10 o superior.
+- Scan a single IP, a hostname or a whole CIDR range (e.g. `192.168.1.0/24`).
+- Ports as a list (`22,80,443`), a range (`1-1024`), a service name (`http`) or
+  the `top` set.
+- Concurrent connections with a configurable thread pool.
+- Service detection by port number and banner (SSH, HTTP, SMTP, MySQL, Redis...).
+- Optional JSON output for integration with other tools.
+- Standard library only: no `pip install` required.
+
+## Installation
+
+Requires Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/<tu-usuario>/port-scanner.git
+git clone https://github.com/sixbloq/port-scanner.git
 cd port-scanner
 ```
 
-No hace falta instalar nada para usarlo:
+Nothing to install to use it:
 
 ```bash
 python -m portscanner --help
 ```
 
-Si quieres el comando `portscanner` disponible en tu PATH:
+If you want the `portscanner` command on your PATH:
 
 ```bash
 pip install -e .
 ```
 
-## Uso
+## Usage
 
 ```bash
-# Escaneo rápido de los puertos más comunes
+# Quick scan of the most common ports
 python -m portscanner 192.168.1.10
 
-# Puertos concretos en una subred
+# Specific ports on a subnet
 python -m portscanner 192.168.1.0/24 -p 22,80,443
 
-# Rango de puertos con timeout y hilos personalizados
-python -m portscanner ejemplo.com -p 1-1024 -t 0.5 -w 200
+# Port range with a custom timeout and thread count
+python -m portscanner example.com -p 1-1024 -t 0.5 -w 200
 
-# Guardar el informe en JSON
-python -m portscanner 127.0.0.1 -p top --json reporte.json
+# Save the report as JSON
+python -m portscanner 127.0.0.1 -p top --json report.json
 
-# Ver también puertos cerrados o filtrados
+# Also show closed or filtered ports
 python -m portscanner 127.0.0.1 -p 1-100 --show-closed
 ```
 
-### Opciones
+### Options
 
-| Opción | Descripción | Por defecto |
+| Option | Description | Default |
 | --- | --- | --- |
-| `target` | IP, hostname o rango CIDR | — |
-| `-p, --ports` | Lista, rango, nombre de servicio o `top` | `top` |
-| `-t, --timeout` | Timeout por puerto en segundos | `1.0` |
-| `-w, --workers` | Conexiones en paralelo | `100` |
-| `--show-closed` | Mostrar puertos cerrados o filtrados | — |
-| `--json ARCHIVO` | Guardar resultados en JSON | — |
+| `target` | IP, hostname or CIDR range | — |
+| `-p, --ports` | List, range, service name or `top` | `top` |
+| `-t, --timeout` | Per-port timeout in seconds | `1.0` |
+| `-w, --workers` | Concurrent connections | `100` |
+| `--show-closed` | Show closed or filtered ports too | — |
+| `--json FILE` | Save results as JSON | — |
 
-### Ejemplo de salida
+### Sample output
 
 ```
-$ python -m portscanner 127.0.0.1 -p 22,80,5432,6379
+$ python -m portscanner 127.0.0.1 -p 22,80,631,5432,6379 -t 0.3
 
 Objetivo: 1 host(s) (127.0.0.1)
-Puertos: 4 | timeout: 1.0s | hilos: 100
+Puertos: 5 | timeout: 0.3s | hilos: 100
 
-[open    ] 127.0.0.1:5432         postgresql
-[open    ] 127.0.0.1:6379         redis      -ERR wrong number of arguments
-[closed  ] 127.0.0.1:22           ?
-[closed  ] 127.0.0.1:80           ?   # solo con --show-closed
+[open    ] 127.0.0.1:631            ipp
 
-Listo: 2 puerto(s) abierto(s) de 4 comprobado(s).
+Listo: 1 puerto(s) abierto(s) de 5 comprobado(s).
 ```
 
-## Estructura del proyecto
+CLI messages are currently printed in Spanish.
+
+## Project structure
 
 ```
 port-scanner/
 ├── portscanner/
-│   ├── cli.py        # argumentos, parseo de puertos y objetivos, salida
-│   ├── scanner.py    # conexión TCP, banner grabbing, pool de hilos
-│   ├── services.py   # puertos conocidos y firmas de banners
-│   └── __main__.py   # permite `python -m portscanner`
+│   ├── cli.py        # arguments, port/target parsing, output
+│   ├── scanner.py    # TCP connection, banner grabbing, thread pool
+│   ├── services.py   # well-known ports and banner signatures
+│   └── __main__.py   # enables `python -m portscanner`
 ├── tests/
 │   └── test_portscanner.py
 ├── pyproject.toml
@@ -100,12 +107,12 @@ port-scanner/
 python -m unittest discover -s tests -v
 ```
 
-## Aviso legal
+## Legal notice
 
-Esta herramienta es solo para uso educativo y para auditar sistemas que te
-pertenezcan o para los que tengas **autorización escrita**. Escanear sistemas
-de terceros sin permiso puede ser ilegal en tu país.
+This tool is meant for educational use and for auditing systems you own or
+have written authorization for. Scanning third-party systems without
+permission may be illegal in your country.
 
-## Licencia
+## License
 
-MIT. Ver [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
